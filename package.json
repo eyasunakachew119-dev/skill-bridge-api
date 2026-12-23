@@ -1,0 +1,22 @@
+{
+  "name": "skill-bridge-backend",
+  "version": "1.0.0",
+  "description": "Backend API for Skill Bridge project management module",
+  "main": "server.js",
+  "scripts": {
+    "start": "node server.js",
+    "web": "concurrently --kill-others-on-fail --names api,web \"npm start\" \"npm --prefix mobile-app run web\""
+  },
+  "dependencies": {
+    "bcryptjs": "^3.0.3",
+    "cors": "^2.8.6",
+    "express": "^4.18.2",
+    "jsonwebtoken": "^9.0.3",
+    "multer": "^2.5.0",
+    "mysql2": "^3.27.0",
+    "pg": "^8.23.1"
+  },
+  "devDependencies": {
+    "concurrently": "^9.2.1"
+  }
+}

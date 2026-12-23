@@ -1,0 +1,132 @@
+CREATE DATABASE IF NOT EXISTS skill_bridge
+  CHARACTER SET utf8mb4
+  COLLATE utf8mb4_unicode_ci;
+
+USE skill_bridge;
+
+CREATE TABLE IF NOT EXISTS users (
+  id INT AUTO_INCREMENT PRIMARY KEY,
+  name VARCHAR(255) NOT NULL,
+  email VARCHAR(255) NOT NULL UNIQUE,
+  password_hash VARCHAR(255) NOT NULL,
+  role VARCHAR(20) NOT NULL DEFAULT 'student',
+  created_at TIMESTAMP NOT NULL DEFAULT CURRENT_TIMESTAMP
+);
+
+CREATE TABLE IF NOT EXISTS profiles (
+  user_id INT PRIMARY KEY,
+  name VARCHAR(255) NOT NULL,
+  email VARCHAR(255) NOT NULL,
+  bio TEXT NOT NULL,
+  interests JSON NOT NULL,
+  expertise JSON NOT NULL,
+  FOREIGN KEY (user_id) REFERENCES users(id) ON DELETE CASCADE
+);
+
+CREATE TABLE IF NOT EXISTS profile_skills (
+  id VARCHAR(64) PRIMARY KEY,
+  user_id INT NOT NULL,
+  name VARCHAR(255) NOT NULL,
+  level VARCHAR(50) NOT NULL DEFAULT 'Beginner',
+  type VARCHAR(50) NOT NULL DEFAULT 'Technical',
+  FOREIGN KEY (user_id) REFERENCES users(id) ON DELETE CASCADE
+);
+
+CREATE TABLE IF NOT EXISTS certificates (
+  id VARCHAR(64) PRIMARY KEY,
+  user_id INT NOT NULL,
+  title VARCHAR(255) NOT NULL,
+  organization VARCHAR(255) NOT NULL,
+  date VARCHAR(20) NOT NULL,
+  FOREIGN KEY (user_id) REFERENCES users(id) ON DELETE CASCADE
+);
+
+CREATE TABLE IF NOT EXISTS portfolio (
+  id VARCHAR(64) PRIMARY KEY,
+  user_id INT NOT NULL,
+  title VARCHAR(255) NOT NULL,
+  url TEXT NOT NULL,
+  description TEXT NOT NULL,
+  FOREIGN KEY (user_id) REFERENCES users(id) ON DELETE CASCADE
+);
+
+CREATE TABLE IF NOT EXISTS attachments (
+  id VARCHAR(64) PRIMARY KEY,
+  user_id INT NOT NULL,
+  related_type VARCHAR(50) NOT NULL,
+  related_id VARCHAR(64) NOT NULL,
+  name VARCHAR(255) NOT NULL,
+  mime_type VARCHAR(100) NOT NULL,
+  size_bytes INT NOT NULL DEFAULT 0,
+  data LONGBLOB NOT NULL,
+  created_at TIMESTAMP NOT NULL DEFAULT CURRENT_TIMESTAMP,
+  FOREIGN KEY (user_id) REFERENCES users(id) ON DELETE CASCADE
+);
+
+CREATE TABLE IF NOT EXISTS opportunities (
+  id VARCHAR(64) PRIMARY KEY,
+  title VARCHAR(255) NOT NULL,
+  type VARCHAR(50) NOT NULL,
+  location VARCHAR(50) NOT NULL,
+  skills JSON NOT NULL,
+  match_score INT NOT NULL DEFAULT 0,
+  description TEXT NOT NULL,
+  requirements TEXT NOT NULL
+);
+
+CREATE TABLE IF NOT EXISTS collaborators (
+  id VARCHAR(64) PRIMARY KEY,
+  name VARCHAR(255) NOT NULL,
+  interests JSON NOT NULL,
+  skills JSON NOT NULL,
+  complementary JSON NOT NULL,
+  score INT NOT NULL DEFAULT 0
+);
+
+CREATE TABLE IF NOT EXISTS projects (
+  id VARCHAR(64) PRIMARY KEY,
+  owner_id INT NOT NULL,
+  title VARCHAR(255) NOT NULL,
+  description TEXT NOT NULL,
+  status VARCHAR(50) NOT NULL DEFAULT 'Open',
+  deadline VARCHAR(20) NOT NULL,
+  skills JSON NOT NULL,
+  created_at TIMESTAMP NOT NULL DEFAULT CURRENT_TIMESTAMP,
+  FOREIGN KEY (owner_id) REFERENCES users(id)
+);
+
+CREATE TABLE IF NOT EXISTS project_team (
+  id INT AUTO_INCREMENT PRIMARY KEY,
+  project_id VARCHAR(64) NOT NULL,
+  name VARCHAR(255) NOT NULL,
+  FOREIGN KEY (project_id) REFERENCES projects(id) ON DELETE CASCADE
+);
+
+CREATE TABLE IF NOT EXISTS project_progress (
+  id VARCHAR(64) PRIMARY KEY,
+  project_id VARCHAR(64) NOT NULL,
+  description TEXT NOT NULL,
+  status VARCHAR(50) NOT NULL,
+  FOREIGN KEY (project_id) REFERENCES projects(id) ON DELETE CASCADE
+);
+
+CREATE TABLE IF NOT EXISTS applications (
+  id VARCHAR(64) PRIMARY KEY,
+  user_id INT NOT NULL,
+  opportunity_id VARCHAR(64) NULL,
+  project_id VARCHAR(64) NULL,
+  message TEXT NOT NULL,
+  status VARCHAR(50) NOT NULL DEFAULT 'pending',
+  FOREIGN KEY (user_id) REFERENCES users(id),
+  FOREIGN KEY (opportunity_id) REFERENCES opportunities(id),
+  FOREIGN KEY (project_id) REFERENCES projects(id)
+);
+
+CREATE TABLE IF NOT EXISTS connections (
+  id VARCHAR(64) PRIMARY KEY,
+  user_id INT NOT NULL,
+  collaborator_id VARCHAR(64) NOT NULL,
+  status VARCHAR(50) NOT NULL DEFAULT 'pending',
+  FOREIGN KEY (user_id) REFERENCES users(id),
+  FOREIGN KEY (collaborator_id) REFERENCES collaborators(id)
+);
